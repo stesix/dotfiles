@@ -12,7 +12,6 @@ cask "wezterm@nightly", greedy: true
 
 #### Taps
 tap "hashicorp/tap"
-tap "homebrew/services"
 tap "koekeishiya/formulae"
 tap "nikitabobko/tap"
 tap "theseal/ssh-askpass"
@@ -32,6 +31,7 @@ cargo "nu_plugin_semver"
 
 # bash related
 brew "bash-completion@2"
+brew "docker-completion"
 
 # Shell related
 brew "carapace"
@@ -127,6 +127,8 @@ brew "json-c"
 # Containerization related
 brew "colima"
 brew "devcontainer"
+brew "docker"
+brew "docker-compose"
 
 # Editor
 brew "neovim"
