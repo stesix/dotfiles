@@ -15,3 +15,5 @@
     br = branch
 
     pr = prune
+
+    pul = pull
