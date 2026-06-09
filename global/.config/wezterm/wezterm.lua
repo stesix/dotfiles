@@ -12,6 +12,7 @@ local is_osx = wezterm.target_triple == 'aarch64-apple-darwin'
 config.unix_domains = { { name = 'unix' } }
 config.default_gui_startup_args = { 'connect', 'unix' }
 config.color_scheme = 'Catppuccin Mocha'
+config.term = 'wezterm'
 
 if is_linux then
   -- local cursor = require('cursor')
