@@ -5,6 +5,8 @@ return {
   init = function()
     vim.cmd.colorscheme('catppuccin-mocha')
     vim.cmd.hi('Comment gui=none')
+    local colors = require('catppuccin.palettes').get_palette('mocha')
+    vim.api.nvim_set_hl(0, 'ColorColumn', { bg = colors.surface2 })
 
     -- Make background transparent
     -- NOTE: This requires a terminal emulator with transparency support enabled.
