@@ -3,7 +3,6 @@
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
 vim.g.mapleader = ' '
 
--- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
@@ -30,6 +29,9 @@ vim.opt.clipboard = 'unnamedplus'
 
 -- Enable break indent
 vim.opt.breakindent = true
+vim.opt.wrap = true
+vim.opt.linebreak = true
+vim.opt.showbreak = '↳ '
 
 -- Save undo history
 vim.opt.undofile = true
@@ -77,7 +79,9 @@ vim.opt.autoread = true
 -- 'menuone' show menu even for single match, 'noinsert' don't auto-insert,
 -- 'popup' show extra info in a popup rather than preview window
 vim.opt.completeopt = 'menuone,noinsert,popup'
+
 -- Sources: current buf, other windows, other bufs, unloaded bufs, tags, LSP, filepath
 vim.opt.complete = '.,w,b,u,t'
+
 -- Auto-trigger completion from LSP and filepath sources without keypress
 vim.opt.autocomplete = true
