@@ -1,7 +1,6 @@
 local wezterm = require('wezterm')
 
 local nf = wezterm.nerdfonts
-local colorscheme_colors = wezterm.color.get_default_colors()
 local M = {}
 
 local GLYPH_SEMI_CIRCLE_LEFT = nf.ple_left_half_circle_thick --[[ '' ]]
@@ -10,7 +9,7 @@ local GLYPH_KEY_TABLE = nf.md_table_key --[[ '󱏅' ]]
 local GLYPH_KEY = nf.md_key --[[ '󰌆' ]]
 
 local colors = {
-  glyph_semi_circle = { bg = 'rgba(0, 0, 0, 0.4)', fg = '' },
+  glyph_semi_circle = { bg = 'rgba(0, 0, 0, 0.4)', fg = '#cba6f7' },
   text = { bg = '#cba6f7', fg = '#1c1b19' },
 }
 

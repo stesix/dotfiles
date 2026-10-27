@@ -57,3 +57,64 @@ check_uri('file://local-host/tmp/test.txt', '/tmp/test.txt')
 check_uri('$EDITOR:dir/test.txt:42', '/tmp/dir/test.txt', '42')
 check_uri('$EDITOR:/tmp/dir:123/test.txt', '/tmp/dir:123/test.txt')
 print('File URI checks passed')
+
+wezterm.nerdfonts = setmetatable({}, {
+  __index = function()
+    return '*'
+  end,
+})
+wezterm.color = {
+  get_builtin_schemes = function()
+    return {
+      ['Catppuccin Mocha'] = {
+        foreground = '#ffffff',
+        background = '#000000',
+        ansi = { '', '', '', '', '#ff00ff' },
+      },
+    }
+  end,
+}
+wezterm.format = function(cells)
+  for _, cell in ipairs(cells) do
+    if cell.Foreground then
+      assert(cell.Foreground.Color ~= '')
+    end
+  end
+  return cells
+end
+require('events.left-status').setup()
+local left_status
+handlers['update-right-status']({
+  active_key_table = function()
+    return 'test'
+  end,
+  leader_is_active = function()
+    return true
+  end,
+  set_left_status = function(_, cells)
+    left_status = wezterm.format(cells)
+  end,
+})
+assert(#left_status > 0)
+
+local truncated_title, available_width
+wezterm.column_width = function(text)
+  return #text
+end
+wezterm.truncate_right = function(text, width)
+  truncated_title, available_width = text, width
+  return 'cut'
+end
+require('events.tab-title').setup()
+local tab = {
+  tab_title = '日本語のタブ',
+  tab_index = 9,
+  panes = {},
+  active_pane = { foreground_process_name = '/bin/bash', title = 'shell' },
+}
+handlers['format-tab-title'](tab, {}, {}, {}, false, 20)
+assert(truncated_title == tab.tab_title and available_width == 11)
+tab.tab_title = ''
+handlers['format-tab-title'](tab, {}, {}, {}, false, 4)
+assert(truncated_title == 'bash' and available_width == 0)
+print('Status and tab title checks passed')

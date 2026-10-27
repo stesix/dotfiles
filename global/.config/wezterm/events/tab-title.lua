@@ -32,8 +32,6 @@ local _set_process_name = function(s)
   return a:gsub('%.exe$', '')
 end
 
-local MAX_TITLE_LEN = 30
-
 local _set_title = function(process_name, base_title)
   local title
 
@@ -41,10 +39,6 @@ local _set_title = function(process_name, base_title)
     title = process_name
   else
     title = base_title
-  end
-
-  if #title > MAX_TITLE_LEN then
-    title = title:sub(1, MAX_TITLE_LEN - 1) .. '…'
   end
 
   return title
@@ -62,7 +56,7 @@ local _push = function(__cells__, bg, fg, attribute, text)
 end
 
 M.setup = function()
-  wezterm.on('format-tab-title', function(tab, _tabs, _panes, _config, hover)
+  wezterm.on('format-tab-title', function(tab, _tabs, _panes, _config, hover, max_width)
     local __cells__ = {} -- wezterm FormatItems (ref: https://wezfurlong.org/wezterm/config/lua/wezterm/format.html)
 
     local left_bg
@@ -70,7 +64,12 @@ M.setup = function()
     local right_bg
     local right_fg
     local process_name = _set_process_name(tab.active_pane.foreground_process_name)
-    local title = _set_title(process_name, tab.active_pane.title)
+    local title = tab.tab_title
+    if not title or title == '' then
+      title = _set_title(process_name, tab.active_pane.title)
+    end
+    local decoration_width = wezterm.column_width(tostring(tab.tab_index + 1) .. '|') + 6
+    title = wezterm.truncate_right(title, math.max(0, max_width - decoration_width))
 
     if tab.is_active then
       left_bg = colors.is_active.left.bg
