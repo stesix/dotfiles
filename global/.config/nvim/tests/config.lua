@@ -1,0 +1,28 @@
+-- Run from the config directory: nvim --headless -u NONE -l tests/config.lua
+-- Stub plugin entry points so checks never install tools or start language servers.
+package.path = './lua/?.lua;./lua/?/init.lua;' .. package.path
+
+local servers = require('config.lsp.servers')
+local mason_calls = 0
+package.loaded['mason-lspconfig'] = {
+  setup = function(opts)
+    mason_calls = mason_calls + 1
+    assert(vim.deep_equal(vim.lsp.config.lua_ls.settings, servers.lua_ls.settings))
+    assert(vim.deep_equal(vim.lsp.config.lua_ls.root_markers, servers.lua_ls.root_markers))
+    assert(vim.deep_equal(vim.lsp.config.pyright.settings, servers.pyright.settings))
+    table.sort(opts.ensure_installed)
+    table.sort(opts.automatic_enable)
+    local names = vim.tbl_keys(servers)
+    table.sort(names)
+    assert(vim.deep_equal(opts.ensure_installed, names))
+    assert(vim.deep_equal(opts.automatic_enable, names))
+  end,
+}
+package.loaded['mason-tool-installer'] = { setup = function() end }
+dofile('lua/plugins/lsp-config.lua').config()
+assert(mason_calls == 1)
+
+dofile('lua/basic_settings.lua')
+assert(vim.tbl_contains(vim.opt.complete:get(), 'o'))
+
+print('Config checks passed')

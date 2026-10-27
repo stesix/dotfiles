@@ -31,26 +31,14 @@ return {
       end,
     })
 
-    -- Configure LSP capabilities
-    local capabilities = vim.lsp.protocol.make_client_capabilities()
+    -- Register overrides before Mason automatically enables the servers.
+    for name, config in pairs(servers) do
+      vim.lsp.config(name, config)
+    end
 
-    -- Setup Mason
-    require('mason').setup()
-
-    -- Setup mason-lspconfig (LSP servers only)
     require('mason-lspconfig').setup({
       ensure_installed = vim.tbl_keys(servers),
-      automatic_installation = false,
-      handlers = {
-        function(server_name)
-          -- Setup only explicitly configured servers
-          if servers[server_name] then
-            local server = vim.tbl_deep_extend('force', {}, servers[server_name])
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end
-        end,
-      },
+      automatic_enable = vim.tbl_keys(servers),
     })
 
     -- Install non-LSP tools (formatters, linters) by Mason package name.

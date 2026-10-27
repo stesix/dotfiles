@@ -82,8 +82,9 @@ vim.opt.autoread = true
 -- 'popup' show extra info in a popup rather than preview window
 vim.opt.completeopt = 'menuone,noinsert,popup'
 
--- Sources: current buf, other windows, other bufs, unloaded bufs, tags, LSP, filepath
-vim.opt.complete = '.,w,b,u,t'
+-- Sources: current buf, other windows, other bufs, unloaded bufs, tags, LSP omnifunc.
+-- Use <C-x><C-f> for filepath completion.
+vim.opt.complete = '.,w,b,u,t,o'
 
--- Auto-trigger completion from LSP and filepath sources without keypress
+-- Auto-trigger completion without a keypress
 vim.opt.autocomplete = true
