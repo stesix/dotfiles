@@ -48,16 +48,8 @@ local function extract_filename(uri)
     return uri:sub(m_end + 1)
   end
 
-  -- `file://hostname/path/to/file`
-  local start, match_end = uri:find('file:')
-  if start == 1 then
-    -- skip "file://", -> `hostname/path/to/file`
-    local host_and_path = uri:sub(match_end + 3)
-    local sub_start, sub_match_end = host_and_path:find('/')
-    if sub_start then
-      -- -> `/path/to/file`
-      return host_and_path:sub(sub_match_end)
-    end
+  if uri:match('^file:') then
+    return wezterm.url.parse(uri).file_path
   end
 
   return nil
@@ -69,10 +61,10 @@ local function extract_line_and_name(uri)
   if name then
     local line = 1
     -- check if name has a line number (e.g. `file:.../file.txt:123 or file:.../file.txt:123:456`)
-    local start, match_end = name:find(':[0-9]+')
+    local start = name:find(':%d+:?%d*$')
     if start then
       -- line number is 123
-      line = name:sub(start + 1, match_end)
+      line = name:match(':(%d+)', start)
       -- remove the line number from the filename
       name = name:sub(1, start - 1)
     end
@@ -88,12 +80,24 @@ local function open_in_nvim(window, full_path, line)
     return
   end
 
-  local _, pane = window:spawn_tab()
-  pane:send_text('nvim +' .. line .. ' ' .. full_path .. '\n')
+  window:spawn_tab({ args = { 'nvim', '+' .. tostring(line), '--', full_path } })
 end
 
 M.setup = function()
   wezterm.on('open-uri', function(window, pane, uri)
+    if uri:match('^file:') then
+      local url = wezterm.url.parse(uri)
+      if
+        url.host
+        and url.host ~= ''
+        and url.host ~= 'localhost'
+        and url.host ~= wezterm.hostname()
+      then
+        wezterm.log_warn('Not opening a remote file URI locally: ' .. uri)
+        return false
+      end
+    end
+
     local line, name = extract_line_and_name(uri)
 
     if name then
