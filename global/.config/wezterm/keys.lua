@@ -7,7 +7,7 @@ local M = {}
 function M.apply(config)
   config.send_composed_key_when_left_alt_is_pressed = false
   config.send_composed_key_when_right_alt_is_pressed = true
-  config.leader = { key = 's', mods = 'CTRL', timeout_milliseconds = 1000 }
+  config.leader = { key = '~', mods = 'CTRL|SHIFT', timeout_milliseconds = 1000 }
   config.keys = {
     -- Tab management
     { key = 'c', mods = 'LEADER', action = act({ SpawnTab = 'CurrentPaneDomain' }) },

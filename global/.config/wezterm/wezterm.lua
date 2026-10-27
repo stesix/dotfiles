@@ -9,6 +9,14 @@ local config = wezterm.config_builder()
 local is_linux = wezterm.target_triple == 'x86_64-unknown-linux-gnu'
 local is_osx = wezterm.target_triple == 'aarch64-apple-darwin'
 
+local font_families = {
+  'SauceCodePro Nerd Font',
+  'CaskaydiaCove Nerd Font Propo',
+  'CommitMono Nerd Font',
+  'FiraMono Nerd Font',
+  'ProggyCleanSZ Nerd Font Mono',
+}
+
 config.unix_domains = { { name = 'unix' } }
 config.default_gui_startup_args = { 'connect', 'unix' }
 config.color_scheme = 'Catppuccin Mocha'
@@ -26,6 +34,9 @@ if is_linux then
 end
 
 if is_osx then
+  local font_family = font_families[1]
+  config.font = wezterm.font(font_family, { weight = 'Regular', italic = false })
+  config.font_size = 15
   config.default_prog = { '/opt/homebrew/bin/bash', '--login' }
   config.set_environment_variables = {
     XDG_CONFIG_HOME = '/Users/' .. (os.getenv('USERNAME') or os.getenv('USER')) .. '/.config',
