@@ -3,12 +3,12 @@
 vim.filetype.add({
   extension = {
     ['tfstate'] = 'json',
-    ['tfstate.backup'] = 'json',
     ['tfvars'] = 'terraform',
   },
   pattern = {
-    ['.*%.tfstack%.hcl'] = 'terraform-stack',
-    ['.*%.tfdeploy%.hcl'] = 'terraform-deploy',
+    ['.*%.tfstate%.backup'] = 'json',
+    ['.*%.tfstack%.hcl'] = 'terraform',
+    ['.*%.tfdeploy%.hcl'] = 'terraform',
   },
 })
 

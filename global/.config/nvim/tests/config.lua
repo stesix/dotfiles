@@ -62,4 +62,33 @@ assert(starts == 1)
 vim.fn.executable = executable
 vim.treesitter.start = start
 
+dofile('lua/config/filetypes.lua')
+for filename, expected in pairs({
+  ['example.tfstate'] = 'json',
+  ['example.tfstate.backup'] = 'json',
+  ['example.tfvars'] = 'terraform',
+  ['example.tfstack.hcl'] = 'terraform',
+  ['example.tfdeploy.hcl'] = 'terraform',
+}) do
+  assert(vim.filetype.match({ filename = filename }) == expected, filename)
+end
+
+local fs_stat = vim.uv.fs_stat
+vim.uv.fs_stat = function()
+  return { type = 'directory' }
+end
+local lazy_calls = 0
+package.loaded.lazy = {
+  setup = function(opts, extra)
+    lazy_calls = lazy_calls + 1
+    assert(extra == nil, 'Lazy options must be in a single table')
+    assert(opts.spec == 'plugins')
+    assert(opts.change_detection.notify == false)
+    assert(type(opts.ui.icons) == 'table')
+  end,
+}
+dofile('lua/lazy_init.lua')
+vim.uv.fs_stat = fs_stat
+assert(lazy_calls == 1)
+
 print('Config checks passed')
