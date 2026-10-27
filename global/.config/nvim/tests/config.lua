@@ -91,4 +91,16 @@ dofile('lua/lazy_init.lua')
 vim.uv.fs_stat = fs_stat
 assert(lazy_calls == 1)
 
+local container_calls = 0
+package.loaded.devcontainer = {
+  setup = function(opts)
+    container_calls = container_calls + 1
+    assert(opts.attach_mounts.neovim_config.enabled == false)
+    assert(opts.attach_mounts.neovim_data.enabled == false)
+    assert(opts.attach_mounts.neovim_state.enabled == false)
+  end,
+}
+dofile('lua/plugins/nvim-dev-container.lua').config()
+assert(container_calls == 1)
+
 print('Config checks passed')
