@@ -3,7 +3,6 @@ local url = require('url')
 local mwindow = require('window')
 local mappings = require('keys')
 local mouse_bindings = require('mouse_bindings')
-local session_manager = require('plugins.session-manager')
 
 local config = wezterm.config_builder()
 local is_linux = wezterm.target_triple == 'x86_64-unknown-linux-gnu'
@@ -55,14 +54,6 @@ require('events.left-status').setup()
 require('events.tab-title').setup()
 require('events.window-resized').setup()
 require('events.open-uri').setup()
-
-wezterm.on('save_session', function(window)
-  session_manager.save_state(window)
-end)
-
-wezterm.on('restore_session', function(window)
-  session_manager.restore_state(window)
-end)
 
 wezterm.on('gui-startup', function(cmd)
   local _, pane, window = wezterm.mux.spawn_window(cmd or {})
