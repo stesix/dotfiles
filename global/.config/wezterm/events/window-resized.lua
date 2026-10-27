@@ -3,7 +3,7 @@ local mmath = require('utils.math')
 
 local M = {}
 
--- In full-screen mode, constrain content to the middle third of the screen
+-- In full-screen mode, constrain content to the middle two-thirds of the screen
 -- width using symmetric left/right padding. Clears the override when not
 -- full-screen so the normal config value is restored.
 local recompute_padding = function(window)
@@ -17,11 +17,10 @@ local recompute_padding = function(window)
     end
     overrides.window_padding = nil
   else
-    -- Use only the middle 33%
-    local third = mmath.round(window_dims.pixel_width / 3)
+    local padding = mmath.round(window_dims.pixel_width / 6)
     local new_padding = {
-      left = third,
-      right = third,
+      left = padding,
+      right = padding,
       top = 0,
       bottom = 0,
     }

@@ -11,6 +11,13 @@ function M.apply(config)
   config.keys = {
     -- Tab management
     { key = 'c', mods = 'LEADER', action = act({ SpawnTab = 'CurrentPaneDomain' }) },
+    {
+      key = 't',
+      mods = 'LEADER',
+      action = act.SpawnCommandInNewTab({
+        args = { '/opt/homebrew/bin/tuios', 'attach', 'work', '--create', '--terminal-mode' },
+      }),
+    },
     { key = ' ', mods = 'LEADER', action = act.ActivateTabRelative(1) },
     {
       key = '%',
