@@ -25,4 +25,41 @@ assert(mason_calls == 1)
 dofile('lua/basic_settings.lua')
 assert(vim.tbl_contains(vim.opt.complete:get(), 'o'))
 
+local installs, starts = 0, 0
+package.loaded['nvim-treesitter'] = {
+  install = function(parsers)
+    installs = installs + 1
+    assert(vim.tbl_contains(parsers, 'json'))
+    assert(vim.tbl_contains(parsers, 'terraform'))
+  end,
+}
+local executable = vim.fn.executable
+local cli_installed = false
+vim.fn.executable = function(name)
+  assert(name == 'tree-sitter')
+  return cli_installed and 1 or 0
+end
+local start = vim.treesitter.start
+vim.treesitter.start = function()
+  starts = starts + 1
+end
+local treesitter = dofile('lua/plugins/treesitter.lua')
+treesitter.config()
+assert(installs == 0)
+cli_installed = true
+vim.api.nvim_exec_autocmds('User', { pattern = 'MasonToolsUpdateCompleted' })
+assert(installs == 1)
+vim.api.nvim_exec_autocmds('User', { pattern = 'MasonToolsUpdateCompleted' })
+assert(installs == 1, 'installer event must only be handled once')
+treesitter.config()
+assert(installs == 2, 'install parsers when the CLI already exists')
+vim.b.bigfile_detected = 1
+vim.api.nvim_exec_autocmds('FileType', { buffer = 0 })
+assert(starts == 0, 'skip Tree-sitter for big files')
+vim.b.bigfile_detected = 0
+vim.api.nvim_exec_autocmds('FileType', { buffer = 0 })
+assert(starts == 1)
+vim.fn.executable = executable
+vim.treesitter.start = start
+
 print('Config checks passed')

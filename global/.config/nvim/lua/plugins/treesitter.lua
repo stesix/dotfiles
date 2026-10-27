@@ -38,15 +38,29 @@ return {
       require('nvim-treesitter').install(parsers_to_install)
     end
 
-    vim.api.nvim_create_autocmd('User', {
-      pattern = 'MasonToolInstallComplete',
-      once = true,
-      callback = install_parsers,
-    })
+    local group = vim.api.nvim_create_augroup('treesitter-setup', { clear = true })
+    if vim.fn.executable('tree-sitter') == 1 then
+      install_parsers()
+    else
+      vim.api.nvim_create_autocmd('User', {
+        group = group,
+        pattern = 'MasonToolsUpdateCompleted',
+        once = true,
+        callback = function()
+          if vim.fn.executable('tree-sitter') == 1 then
+            install_parsers()
+          end
+        end,
+      })
+    end
 
     vim.api.nvim_create_autocmd('FileType', {
+      group = group,
       pattern = '*',
       callback = function(ev)
+        if vim.b[ev.buf].bigfile_detected == 1 then
+          return
+        end
         local ok = pcall(vim.treesitter.start, ev.buf)
         if not ok then
           -- No parser available for this filetype — fall back to syntax
