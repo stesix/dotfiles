@@ -74,7 +74,7 @@ vim.opt.colorcolumn = '150'
 -- Set highlight on search, but clear on pressing <Esc> in normal mode
 vim.opt.hlsearch = true
 
--- Automatically reload files changed outside of Neovim (required by opencode.nvim)
+-- Automatically reload files changed outside of Neovim
 vim.opt.autoread = true
 
 -- Native completion (nvim 0.12+)
