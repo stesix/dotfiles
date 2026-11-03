@@ -1,9 +1,14 @@
 ############################################################ 00__main.toml
 
+config-version = 2
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
 after-login-command = []
 after-startup-command = []
 
 start-at-login = true
+auto-reload-config = true
+automatically-unhide-macos-hidden-apps = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true

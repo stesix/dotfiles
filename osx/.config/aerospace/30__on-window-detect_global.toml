@@ -1,37 +1,37 @@
 ############################################################ 30__on-window-detect_global.toml
 
 [[on-window-detected]]
-if.app-id = 'com.apple.calculator'
+if = 'test %{app-bundle-id} = com.apple.calculator'
 run = "layout floating"
 
 [[on-window-detected]]
-if.app-id = 'com.apple.finder'
+if = 'test %{app-bundle-id} = com.apple.finder'
 run = "layout floating"
 
 [[on-window-detected]]
-if.app-id="com.mitchellh.ghostty"
+if = 'test %{app-bundle-id} = com.mitchellh.ghostty'
 run = ["layout floating", "move-node-to-workspace 1"]
 
 [[on-window-detected]]
-if.app-id = 'com.github.wez.wezterm'
+if = 'test %{app-bundle-id} = com.github.wez.wezterm'
 run = "move-node-to-workspace 1"
 
 [[on-window-detected]]
-if.app-id = 'org.mozilla.firefox'
+if = 'test %{app-bundle-id} = org.mozilla.firefox'
 run = "move-node-to-workspace 2"
 
 [[on-window-detected]]
-if.app-id = 'com.google.Chrome'
+if = 'test %{app-bundle-id} = com.google.Chrome'
 run = "move-node-to-workspace 3"
 
 [[on-window-detected]]
-if.app-id = 'com.deezer.deezer-desktop'
+if = 'test %{app-bundle-id} = com.deezer.deezer-desktop'
 run = "move-node-to-workspace 7"
 
 [[on-window-detected]]
-if.app-id = 'com.spotify.client'
+if = 'test %{app-bundle-id} = com.spotify.client'
 run = "move-node-to-workspace 7"
 
 [[on-window-detected]]
-if.app-id = 'net.cozic.joplin-desktop'
+if = 'test %{app-bundle-id} = net.cozic.joplin-desktop'
 run = "move-node-to-workspace 8"
