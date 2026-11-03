@@ -10,7 +10,7 @@ run = "layout floating"
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.mitchellh.ghostty'
-run = ["layout floating", "move-node-to-workspace 1"]
+run = ["layout tiling", "move-node-to-workspace 1"]
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.github.wez.wezterm'
