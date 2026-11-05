@@ -1,0 +1,8 @@
+############################################################ 05__exec_vars.toml
+
+[exec]
+    inherit-env-vars = true
+[exec.env-vars]
+    PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+    XDG_DATA_HOME = '${HOME}/.local/share'
+    XDG_CONFIG_HOME = '${HOME}/.config'
