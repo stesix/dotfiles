@@ -3,6 +3,13 @@
 
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+vim.keymap.set({ 'n', 'x' }, '<leader>+', function()
+  vim.treesitter.select('parent')
+end, { desc = 'Expand syntax selection' })
+vim.keymap.set('x', '<leader>-', function()
+  vim.treesitter.select('child')
+end, { desc = 'Shrink syntax selection' })
+
 -- Diagnostic keymaps
 vim.keymap.set('n', '[d', function()
   vim.diagnostic.jump({ count = -1, float = true })
