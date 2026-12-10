@@ -26,11 +26,17 @@ dofile('lua/basic_settings.lua')
 assert(vim.tbl_contains(vim.opt.complete:get(), 'o'))
 
 local installs, starts = 0, 0
+local finish_install
 package.loaded['nvim-treesitter'] = {
   install = function(parsers)
     installs = installs + 1
     assert(vim.tbl_contains(parsers, 'json'))
     assert(vim.tbl_contains(parsers, 'terraform'))
+    return {
+      await = function(_, callback)
+        finish_install = callback
+      end,
+    }
   end,
 }
 local executable = vim.fn.executable
@@ -40,8 +46,10 @@ vim.fn.executable = function(name)
   return cli_installed and 1 or 0
 end
 local start = vim.treesitter.start
+local parser_ready = false
 vim.treesitter.start = function()
   starts = starts + 1
+  assert(parser_ready, 'parser not installed')
 end
 local treesitter = dofile('lua/plugins/treesitter.lua')
 treesitter.config()
@@ -59,6 +67,16 @@ assert(starts == 0, 'skip Tree-sitter for big files')
 vim.b.bigfile_detected = 0
 vim.api.nvim_exec_autocmds('FileType', { buffer = 0 })
 assert(starts == 1)
+vim.bo.filetype = 'lua'
+parser_ready = true
+local before_retry = starts
+finish_install()
+assert(
+  vim.wait(1000, function()
+    return starts > before_retry
+  end),
+  'retry highlighting after parser installation'
+)
 vim.fn.executable = executable
 vim.treesitter.start = start
 
@@ -102,5 +120,28 @@ package.loaded.devcontainer = {
 }
 dofile('lua/plugins/nvim-dev-container.lua').config()
 assert(container_calls == 1)
+
+local highlight = require('config.lsp.highlight')
+local buf = vim.api.nvim_create_buf(false, true)
+local client = { server_capabilities = { documentHighlightProvider = true } }
+highlight.setup({ buf = buf }, client)
+highlight.setup({ buf = buf }, client)
+local function highlight_handlers()
+  return #vim.api.nvim_get_autocmds({ group = 'lsp-highlight', buffer = buf })
+end
+assert(highlight_handlers() == 5)
+local get_clients = vim.lsp.get_clients
+vim.lsp.get_clients = function()
+  return { { id = 2 } }
+end
+local function detach(id)
+  vim.api.nvim_exec_autocmds('LspDetach', { buffer = buf, data = { client_id = id } })
+end
+detach(1)
+assert(highlight_handlers() == 5)
+detach(2)
+assert(highlight_handlers() == 0)
+vim.lsp.get_clients = get_clients
+vim.api.nvim_buf_delete(buf, { force = true })
 
 print('Config checks passed')

@@ -34,8 +34,34 @@ return {
       'templ',
     }
 
+    local pending = {}
+    local function start(buf)
+      if vim.b[buf].bigfile_detected == 1 then
+        return
+      end
+      if not pcall(vim.treesitter.start, buf) then
+        if pending then
+          pending[buf] = true
+        end
+        vim.bo[buf].syntax = 'ON'
+        return
+      end
+      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
+
     local function install_parsers()
-      require('nvim-treesitter').install(parsers_to_install)
+      require('nvim-treesitter').install(parsers_to_install):await(vim.schedule_wrap(function(err)
+        local retry = pending
+        pending = nil
+        if err then
+          return
+        end
+        for buf in pairs(retry) do
+          if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= '' then
+            start(buf)
+          end
+        end
+      end))
     end
 
     local group = vim.api.nvim_create_augroup('treesitter-setup', { clear = true })
@@ -58,20 +84,7 @@ return {
       group = group,
       pattern = '*',
       callback = function(ev)
-        if vim.b[ev.buf].bigfile_detected == 1 then
-          return
-        end
-        local ok = pcall(vim.treesitter.start, ev.buf)
-        if not ok then
-          -- No parser available for this filetype — fall back to syntax
-          vim.bo[ev.buf].syntax = 'ON'
-          return
-        end
-
-        -- Enable treesitter-based indentation (experimental)
-        pcall(function()
-          vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end)
+        start(ev.buf)
       end,
     })
   end,
