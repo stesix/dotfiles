@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
 
-eval "$(tv init bash)"
+if command -v tv >/dev/null 2>&1; then
+    eval "$(tv init bash)"
+fi
