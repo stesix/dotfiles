@@ -34,58 +34,50 @@ return {
       'templ',
     }
 
-    local pending = {}
-    local function start(buf)
-      if vim.b[buf].bigfile_detected == 1 then
-        return
+    require('nvim-treesitter').setup {
+      ensure_installed = parsers_to_install,
+      sync_install = true,
+      highlight = { enable = true },
+      indent = { enable = true },
+    }
+
+  local pending = {}
+  local function start(buf)
+    if vim.b[buf].bigfile_detected == 1 then
+      return
+    end
+    if not pcall(vim.treesitter.start, buf) then
+      if pending then
+        pending[buf] = true
       end
-      if not pcall(vim.treesitter.start, buf) then
-        if pending then
-          pending[buf] = true
-        end
-        vim.bo[buf].syntax = 'ON'
-        return
-      end
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      vim.bo[buf].syntax = 'ON'
+      return
     end
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
 
-    local function install_parsers()
-      require('nvim-treesitter').install(parsers_to_install):await(vim.schedule_wrap(function(err)
-        local retry = pending
-        pending = nil
-        if err then
-          return
-        end
-        for buf in pairs(retry) do
-          if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= '' then
-            start(buf)
-          end
-        end
-      end))
-    end
-
-    local group = vim.api.nvim_create_augroup('treesitter-setup', { clear = true })
-    if vim.fn.executable('tree-sitter') == 1 then
-      install_parsers()
-    else
-      vim.api.nvim_create_autocmd('User', {
-        group = group,
-        pattern = 'MasonToolsUpdateCompleted',
-        once = true,
-        callback = function()
-          if vim.fn.executable('tree-sitter') == 1 then
-            install_parsers()
-          end
-        end,
-      })
-    end
-
-    vim.api.nvim_create_autocmd('FileType', {
+  local group = vim.api.nvim_create_augroup('treesitter-setup', { clear = true })
+  if vim.fn.executable('tree-sitter') == 1 then
+    -- Parsers already installed via ensure_installed above
+  else
+    vim.api.nvim_create_autocmd('User', {
       group = group,
-      pattern = '*',
-      callback = function(ev)
-        start(ev.buf)
+      pattern = 'MasonToolsUpdateCompleted',
+      once = true,
+      callback = function()
+        if vim.fn.executable('tree-sitter') == 1 then
+          require('nvim-treesitter.install').ensure_installed(parsers_to_install)
+        end
       end,
     })
-  end,
+  end
+
+  vim.api.nvim_create_autocmd('FileType', {
+    group = group,
+    pattern = '*',
+    callback = function(ev)
+      start(ev.buf)
+    end,
+  })
+end,
 }
